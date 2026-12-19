@@ -102,7 +102,8 @@ html, body { background:#17121f; touch-action:none; overscroll-behavior:none; -w
 document.addEventListener('DOMContentLoaded', function () {
   var d = document.createElement('div');
   d.id = 'girar';
-  d.innerHTML = 'Leyendas Fighter<br><br>Girá el celular y ponelo apaisado';
+  d.innerHTML = 'Leyendas Fighter<br><br>Girá el celular y ponelo apaisado<br><br><span style="font-size:18px;color:#d8d0e8">(si no gira, sacá el bloqueo de rotación<br>o tocá acá para jugar así)</span>';
+  d.addEventListener('click', function () { d.style.setProperty('display', 'none', 'important'); });
   document.body.appendChild(d);
 });
 // Al primer toque: pantalla completa y apaisada (los navegadores solo lo permiten después de un toque).
