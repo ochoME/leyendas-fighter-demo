@@ -94,7 +94,7 @@ body {
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <meta name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no'>
 <style>
-html, body { background:#17121f; touch-action:none; overscroll-behavior:none; -webkit-user-select:none; user-select:none; }
+html, body { background:#17121f; width:100%; height:100%; touch-action:none; overscroll-behavior:none; -webkit-user-select:none; user-select:none; }
 #girar { display:none; position:fixed; inset:0; z-index:1000; background:#17121f; color:#f2c033; font:bold 26px sans-serif; text-align:center; align-items:center; justify-content:center; padding:24px; }
 @media (orientation: portrait) and (pointer: coarse) { #girar { display:flex; } }
 </style>
@@ -106,12 +106,26 @@ document.addEventListener('DOMContentLoaded', function () {
   d.addEventListener('click', function () { d.style.setProperty('display', 'none', 'important'); });
   document.body.appendChild(d);
 });
-// Al primer toque: pantalla completa y apaisada (los navegadores solo lo permiten después de un toque).
-document.addEventListener('touchend', function () {
+// Al tocar: pantalla completa y apaisada (los navegadores solo lo permiten después de un toque).
+// Se reintenta en cada toque mientras no esté en pantalla completa (por si se salió).
+function lf_apaisar() {
   var e = document.documentElement;
+  if (document.fullscreenElement || document.webkitFullscreenElement) { lf_trabar(); return; }
   var p = e.requestFullscreen ? e.requestFullscreen() : (e.webkitRequestFullscreen ? e.webkitRequestFullscreen() : null);
-  if (p && p.then) { p.then(function () { if (screen.orientation && screen.orientation.lock) { screen.orientation.lock('landscape').catch(function () {}); } }).catch(function () {}); }
-}, { once: true });
+  if (p && p.then) { p.then(lf_trabar).catch(function () {}); }
+}
+function lf_trabar() {
+  if (screen.orientation && screen.orientation.lock) { screen.orientation.lock('landscape').catch(function () {}); }
+}
+document.addEventListener('touchend', lf_apaisar);
+// Al girar el celular el navegador tarda en dar el tamaño nuevo: se le avisa varias veces
+// a Godot que cambió el tamaño, así el juego ocupa toda la pantalla nueva.
+function lf_reacomodar() {
+  [60, 250, 600, 1200].forEach(function (ms) { setTimeout(function () { window.scrollTo(0, 0); window.dispatchEvent(new Event('resize')); }, ms); });
+}
+window.addEventListener('orientationchange', lf_reacomodar);
+if (screen.orientation && screen.orientation.addEventListener) { screen.orientation.addEventListener('change', lf_reacomodar); }
+if (window.visualViewport) { window.visualViewport.addEventListener('resize', lf_reacomodar); }
 </script>
 	</head>
 	<body>
@@ -131,7 +145,7 @@ document.addEventListener('touchend', function () {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":18984616,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":19005080,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
